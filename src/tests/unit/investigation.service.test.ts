@@ -114,16 +114,17 @@ function makeAIResponse(overrides: Record<string, unknown> = {}) {
 }
 
 /**
- * Build a mock Gemini model that returns the given response as JSON text.
- * Mirrors the real Gemini SDK shape: model.generateContent(prompt) → { response: { text() } }
+ * Build a mock Gemini client that returns the given response as JSON text.
+ * Mirrors the new @google/genai SDK shape:
+ *   client.models.generateContent({ model, contents, config }) → { text: string }
  */
 function makeMockGemini(responseJson: unknown = makeAIResponse()) {
   return {
-    generateContent: vi.fn().mockResolvedValue({
-      response: {
-        text: () => JSON.stringify(responseJson),
-      },
-    }),
+    models: {
+      generateContent: vi.fn().mockResolvedValue({
+        text: JSON.stringify(responseJson),
+      }),
+    },
   };
 }
 
@@ -216,7 +217,7 @@ describe('investigateShipment — provider errors', () => {
   it('scenario 7: provider timeout → ServiceUnavailableError with timeout message', async () => {
     vi.mocked(buildInvestigationContext).mockResolvedValue(makeContext() as never);
     vi.mocked(getGemini).mockReturnValue({
-      generateContent: vi.fn().mockRejectedValue(new Error('Request timeout')),
+      models: { generateContent: vi.fn().mockRejectedValue(new Error('Request timeout')) },
     } as never);
 
     const error = await investigateShipment(SHIPMENT_ID, QUESTION, 'ADMIN', null).catch((e: unknown) => e);
@@ -227,7 +228,7 @@ describe('investigateShipment — provider errors', () => {
   it('scenario 8: provider rate limit (429) → ServiceUnavailableError with rate limit message', async () => {
     vi.mocked(buildInvestigationContext).mockResolvedValue(makeContext() as never);
     vi.mocked(getGemini).mockReturnValue({
-      generateContent: vi.fn().mockRejectedValue(new Error('429 rate limit exceeded')),
+      models: { generateContent: vi.fn().mockRejectedValue(new Error('429 rate limit exceeded')) },
     } as never);
 
     await expect(
@@ -238,7 +239,7 @@ describe('investigateShipment — provider errors', () => {
   it('scenario 9: generic provider failure → ServiceUnavailableError', async () => {
     vi.mocked(buildInvestigationContext).mockResolvedValue(makeContext() as never);
     vi.mocked(getGemini).mockReturnValue({
-      generateContent: vi.fn().mockRejectedValue(new Error('connection reset')),
+      models: { generateContent: vi.fn().mockRejectedValue(new Error('connection reset')) },
     } as never);
 
     await expect(
@@ -253,9 +254,9 @@ describe('investigateShipment — invalid model responses', () => {
   it('scenario 10: invalid JSON response → ServiceUnavailableError', async () => {
     vi.mocked(buildInvestigationContext).mockResolvedValue(makeContext() as never);
     vi.mocked(getGemini).mockReturnValue({
-      generateContent: vi.fn().mockResolvedValue({
-        response: { text: () => 'this is not valid json at all' },
-      }),
+      models: {
+        generateContent: vi.fn().mockResolvedValue({ text: 'this is not valid json at all' }),
+      },
     } as never);
 
     await expect(

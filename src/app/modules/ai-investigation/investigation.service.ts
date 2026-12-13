@@ -16,7 +16,7 @@
  *  - API key never leaves the server.
  */
 
-import { getGemini } from '../../lib/gemini';
+import { getGemini, INVESTIGATION_MODEL, INVESTIGATION_MODEL_FALLBACK, MAX_INVESTIGATION_TOKENS } from '../../lib/gemini';
 import { buildInvestigationContext } from './investigation.context';
 import { InvestigationResponseSchema } from './investigation.schema';
 import type { InvestigationRole } from './investigation.schema';
@@ -110,27 +110,74 @@ ${question}
 
 Investigate this shipment and answer the user's question. Ground every finding in the data above. Respond with valid JSON only.`;
 
-  // ── 3. Call Gemini ────────────────────────────────────────────────────────
-  let responseText: string;
-  try {
-    const result = await model.generateContent(prompt);
-    responseText = result.response.text();
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
+  // ── 3. Call Gemini (primary model with 503 retry, then fallback model) ────
+  let responseText = '';
 
-    if (message.includes('timeout') || message.includes('ETIMEDOUT')) {
-      throw new ServiceUnavailableError(
-        'AI investigation timed out. Please try again in a moment.',
-      );
+  async function callModel(modelName: string): Promise<string> {
+    const MAX_RETRIES = 2;
+    const RETRY_DELAY_MS = 1000;
+    let lastErr: unknown;
+
+    for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+      try {
+        const result = await model.models.generateContent({
+          model: modelName,
+          contents: prompt,
+          config: {
+            responseMimeType: 'application/json',
+            temperature: 0.2,
+            maxOutputTokens: MAX_INVESTIGATION_TOKENS,
+            thinkingConfig: { thinkingBudget: 0 },
+          },
+        });
+        let text = result.text ?? '';
+        if (!text && result.candidates?.[0]?.content?.parts) {
+          text = result.candidates[0].content.parts
+            .filter((p: { text?: string; thought?: boolean }) => typeof p.text === 'string' && !p.thought)
+            .map((p: { text?: string }) => p.text)
+            .join('');
+        }
+        console.log(`[AI Investigation] model=${modelName} attempt=${attempt} length=${text.length}`);
+        return text;
+      } catch (err: unknown) {
+        lastErr = err;
+        const msg = err instanceof Error ? err.message : String(err);
+        const is503 = msg.includes('503') || msg.toLowerCase().includes('unavailable') || msg.toLowerCase().includes('high demand');
+        if (is503 && attempt < MAX_RETRIES) {
+          await new Promise(res => setTimeout(res, RETRY_DELAY_MS * attempt));
+          continue;
+        }
+        break;
+      }
     }
-    if (message.includes('429') || message.toLowerCase().includes('rate limit') || message.toLowerCase().includes('quota')) {
-      throw new ServiceUnavailableError(
-        'AI provider rate limit reached. Please wait a minute and try again.',
-      );
+    throw lastErr;
+  }
+
+  try {
+    responseText = await callModel(INVESTIGATION_MODEL);
+  } catch (primaryErr: unknown) {
+    const primaryMsg = primaryErr instanceof Error ? primaryErr.message : String(primaryErr);
+    const is503 = primaryMsg.includes('503') || primaryMsg.toLowerCase().includes('unavailable') || primaryMsg.toLowerCase().includes('high demand');
+
+    if (is503) {
+      console.warn(`[AI Investigation] Primary model ${INVESTIGATION_MODEL} unavailable, falling back to ${INVESTIGATION_MODEL_FALLBACK}`);
+      try {
+        responseText = await callModel(INVESTIGATION_MODEL_FALLBACK);
+      } catch (fallbackErr: unknown) {
+        const fallbackMsg = fallbackErr instanceof Error ? fallbackErr.message : String(fallbackErr);
+        throw new ServiceUnavailableError(
+          fallbackMsg.includes('429') || fallbackMsg.toLowerCase().includes('rate limit') || fallbackMsg.toLowerCase().includes('quota')
+            ? 'AI provider rate limit reached. Please wait a minute and try again.'
+            : 'The AI service is currently unavailable. Please try again in a moment.',
+        );
+      }
+    } else if (primaryMsg.includes('timeout') || primaryMsg.includes('ETIMEDOUT')) {
+      throw new ServiceUnavailableError('AI investigation timed out. Please try again in a moment.');
+    } else if (primaryMsg.includes('429') || primaryMsg.toLowerCase().includes('rate limit') || primaryMsg.toLowerCase().includes('quota')) {
+      throw new ServiceUnavailableError('AI provider rate limit reached. Please wait a minute and try again.');
+    } else {
+      throw new ServiceUnavailableError('AI investigation failed. Please try again.');
     }
-    throw new ServiceUnavailableError(
-      `AI investigation failed: ${message}`,
-    );
   }
 
   // ── 4. Parse and validate with Zod ────────────────────────────────────────
@@ -144,9 +191,13 @@ Investigate this shipment and answer the user's question. Ground every finding i
       .replace(/\s*```$/i, '')
       .trim();
 
+    console.log('[AI Investigation] Raw response (first 500 chars):', cleaned.slice(0, 500));
+
     const raw = JSON.parse(cleaned);
     parsed = InvestigationResponseSchema.parse(raw);
-  } catch {
+  } catch (parseErr) {
+    console.error('[AI Investigation] Parse/validation error:', parseErr);
+    console.error('[AI Investigation] Raw responseText:', responseText?.slice(0, 1000));
     throw new ServiceUnavailableError(
       'AI investigation returned an unexpected response format. Please try again.',
     );

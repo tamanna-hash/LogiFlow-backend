@@ -119,9 +119,9 @@ function makeContext(riskScore = 85, riskLevel = 'HIGH') {
 /** Build a minimal Gemini mock model. */
 function makeMockGemini(aiRiskScore = 85, aiRiskLevel = 'HIGH') {
   return {
-    generateContent: vi.fn().mockResolvedValue({
-      response: {
-        text: () => JSON.stringify({
+    models: {
+      generateContent: vi.fn().mockResolvedValue({
+        text: JSON.stringify({
           answer: 'The shipment has reached maximum delivery attempts.',
           overallAssessment: 'Urgent attention required.',
           officialRiskScore: aiRiskScore,
@@ -131,8 +131,8 @@ function makeMockGemini(aiRiskScore = 85, aiRiskLevel = 'HIGH') {
           recommendedActions: [{ action: 'Initiate return.', priority: 'HIGH', rationale: 'Max attempts exceeded.' }],
           dataLimitations: '',
         }),
-      },
-    }),
+      }),
+    },
   };
 }
 

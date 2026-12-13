@@ -1,5 +1,5 @@
 /**
- * gemini.ts — Google Gemini SDK wrapper.
+ * gemini.ts — Google Gemini SDK wrapper (Interactions API).
  *
  * Lazy singleton so the server starts normally when GEMINI_API_KEY is not
  * configured. All AI operations call getGemini() first, which throws a
@@ -12,18 +12,29 @@
  *    the calling service.
  */
 
-import { GoogleGenerativeAI, type GenerativeModel } from '@google/generative-ai';
+import { GoogleGenAI } from '@google/genai';
 import { env } from '../config/env';
 import { ServiceUnavailableError } from '../errors';
 
-let _model: GenerativeModel | null = null;
+/** Gemini model for all shipment investigations. */
+export const INVESTIGATION_MODEL = 'gemini-3.8-flash' as const;
+
+/** Fallback model when primary is under high demand. */
+export const INVESTIGATION_MODEL_FALLBACK = 'gemini-1.5-flash' as const;
+
+/** Hard output cap — a full investigation fits well within 2000 tokens. */
+export const MAX_INVESTIGATION_TOKENS = 2000;
+
+export type GeminiClient = GoogleGenAI;
+
+let _client: GoogleGenAI | null = null;
 
 export function isGeminiConfigured(): boolean {
   return !!env.GEMINI_API_KEY;
 }
 
-export function getGemini(): GenerativeModel {
-  if (_model) return _model;
+export function getGemini(): GoogleGenAI {
+  if (_client) return _client;
 
   if (!env.GEMINI_API_KEY) {
     throw new ServiceUnavailableError(
@@ -31,28 +42,13 @@ export function getGemini(): GenerativeModel {
     );
   }
 
-  const genAI = new GoogleGenerativeAI(env.GEMINI_API_KEY);
+  _client = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY });
 
-  _model = genAI.getGenerativeModel({
-    model: INVESTIGATION_MODEL,
-    generationConfig: {
-      responseMimeType: 'application/json', // structured JSON output
-      temperature: 0.2,                     // low temperature — consistent, factual analysis
-      maxOutputTokens: MAX_INVESTIGATION_TOKENS,
-    },
-  });
-
-  return _model;
+  return _client;
 }
-
-/** Gemini model for all shipment investigations. Free tier supports this. */
-export const INVESTIGATION_MODEL = 'gemini-3.8-flash' as const;
-
-/** Hard output cap — a full investigation fits well within 2000 tokens. */
-export const MAX_INVESTIGATION_TOKENS = 2000;
 
 // ── Test helper ───────────────────────────────────────────────────────────────
 
 export function _resetGeminiClient(): void {
-  _model = null;
+  _client = null;
 }
