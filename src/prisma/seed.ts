@@ -15,7 +15,7 @@
  *   npm run db:seed:demo      (alias for same)
  *
  * DEMO CREDENTIALS (printed at end):
- *   All demo accounts use the password: Demo@LogiFlow2026
+ *   All demo accounts use the password: Demo@LogiFlow2027
  */
 
 import 'dotenv/config';
@@ -33,8 +33,8 @@ const prisma = new PrismaClient();
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const DEMO_PASSWORD = 'Demo@LogiFlow2026';
-const SEED_DATE = new Date('2026-09-01T08:00:00.000Z');
+const DEMO_PASSWORD = 'Demo@LogiFlow2027';
+const SEED_DATE = new Date('2027-09-01T08:00:00.000Z');
 
 // Fixed CUIDs keep seeding idempotent across reruns
 // Hub IDs are resolved at runtime (upserted by name) and written back here
@@ -114,67 +114,159 @@ async function main() {
   // ── 1. Hubs ─────────────────────────────────────────────────────────────────
   console.log('\n📦  Seeding hubs…');
 
-  const hubDhaka = await prisma.hub.upsert({
-    where: { name: 'Dhaka Central Hub' },
-    update: {},
-    create: {
-      name: 'Dhaka Central Hub', code: 'DHK-C',
-      address: 'Tejgaon Industrial Area, Dhaka-1215',
-      city: 'Dhaka', phone: '+8801700000001', isActive: true, createdAt: daysAgo(60),
-    },
-    select: { id: true },
-  });
+  // Define all major hubs across Bangladesh (8 divisions)
+  const hubsData = [
+    // Dhaka Division
+    { name: 'Dhaka Central Hub', code: 'DHK-C', city: 'Dhaka', address: 'Tejgaon Industrial Area, Dhaka-1215', phone: '+8801700000001' },
+    { name: 'Gazipur Hub', code: 'GAZ-H', city: 'Gazipur', address: 'Gazipur Chowrasta, Gazipur-1700', phone: '+8801700000002' },
+    { name: 'Narayanganj Hub', code: 'NAR-H', city: 'Narayanganj', address: 'Chashara, Narayanganj-1400', phone: '+8801700000003' },
+    { name: 'Tangail Hub', code: 'TAN-H', city: 'Tangail', address: 'Santosh, Tangail-1902', phone: '+8801700000004' },
+    
+    // Chattogram Division
+    { name: 'Chattogram Port Hub', code: 'CTG-P', city: 'Chattogram', address: 'Agrabad Commercial Area, Chattogram-4100', phone: '+8801700000005' },
+    { name: 'Cumilla Regional Hub', code: 'CML-R', city: 'Cumilla', address: 'Kandirpar, Cumilla-3500', phone: '+8801700000006' },
+    { name: 'Cox\'s Bazar Hub', code: 'COX-H', city: 'Cox\'s Bazar', address: 'Kalatoli Road, Cox\'s Bazar-4700', phone: '+8801700000007' },
+    { name: 'Feni Hub', code: 'FEN-H', city: 'Feni', address: 'Trunk Road, Feni-3900', phone: '+8801700000008' },
+    
+    // Rajshahi Division
+    { name: 'Rajshahi Central Hub', code: 'RAJ-C', city: 'Rajshahi', address: 'Shaheb Bazar, Rajshahi-6100', phone: '+8801700000009' },
+    { name: 'Bogura Hub', code: 'BOG-H', city: 'Bogura', address: 'Satmatha, Bogura-5800', phone: '+8801700000010' },
+    { name: 'Pabna Hub', code: 'PAB-H', city: 'Pabna', address: 'Central Road, Pabna-6600', phone: '+8801700000011' },
+    { name: 'Sirajganj Hub', code: 'SIR-H', city: 'Sirajganj', address: 'Station Road, Sirajganj-6700', phone: '+8801700000012' },
+    
+    // Khulna Division
+    { name: 'Khulna Regional Hub', code: 'KHL-R', city: 'Khulna', address: 'Shibbari, Khulna-9100', phone: '+8801700000013' },
+    { name: 'Jashore Hub', code: 'JAS-H', city: 'Jashore', address: 'Chowrasta, Jashore-7400', phone: '+8801700000014' },
+    { name: 'Kushtia Hub', code: 'KUS-H', city: 'Kushtia', address: 'NS Road, Kushtia-7000', phone: '+8801700000015' },
+    { name: 'Satkhira Hub', code: 'SAT-H', city: 'Satkhira', address: 'Town Center, Satkhira-9400', phone: '+8801700000016' },
+    
+    // Barishal Division
+    { name: 'Barishal Central Hub', code: 'BAR-C', city: 'Barishal', address: 'Nathullabad, Barishal-8200', phone: '+8801700000017' },
+    { name: 'Patuakhali Hub', code: 'PAT-H', city: 'Patuakhali', address: 'Sadar Road, Patuakhali-8600', phone: '+8801700000018' },
+    { name: 'Bhola Hub', code: 'BHO-H', city: 'Bhola', address: 'Shahid Smriti Road, Bhola-8300', phone: '+8801700000019' },
+    
+    // Sylhet Division
+    { name: 'Sylhet Regional Hub', code: 'SYL-R', city: 'Sylhet', address: 'Zindabazar, Sylhet-3100', phone: '+8801700000020' },
+    { name: 'Moulvibazar Hub', code: 'MOU-H', city: 'Moulvibazar', address: 'Court Road, Moulvibazar-3200', phone: '+8801700000021' },
+    { name: 'Habiganj Hub', code: 'HAB-H', city: 'Habiganj', address: 'Shaistaganj Road, Habiganj-3300', phone: '+8801700000022' },
+    
+    // Rangpur Division
+    { name: 'Rangpur Central Hub', code: 'RAN-C', city: 'Rangpur', address: 'Station Road, Rangpur-5400', phone: '+8801700000023' },
+    { name: 'Dinajpur Hub', code: 'DIN-H', city: 'Dinajpur', address: 'Nimtala, Dinajpur-5200', phone: '+8801700000024' },
+    { name: 'Nilphamari Hub', code: 'NIL-H', city: 'Nilphamari', address: 'Syedpur Road, Nilphamari-5300', phone: '+8801700000025' },
+    
+    // Mymensingh Division
+    { name: 'Mymensingh Regional Hub', code: 'MYM-R', city: 'Mymensingh', address: 'Charpara, Mymensingh-2200', phone: '+8801700000026' },
+    { name: 'Jamalpur Hub', code: 'JAM-H', city: 'Jamalpur', address: 'Rail Gate, Jamalpur-2000', phone: '+8801700000027' },
+    { name: 'Netrokona Hub', code: 'NET-H', city: 'Netrokona', address: 'Kendua Road, Netrokona-2400', phone: '+8801700000028' },
+  ];
 
-  const hubCumilla = await prisma.hub.upsert({
-    where: { name: 'Cumilla Regional Hub' },
-    update: {},
-    create: {
-      name: 'Cumilla Regional Hub', code: 'CML-R',
-      address: 'Kandirpar, Cumilla-3500',
-      city: 'Cumilla', phone: '+8801700000002', isActive: true, createdAt: daysAgo(55),
-    },
-    select: { id: true },
-  });
+  const hubMap: Record<string, string> = {};
+  
+  for (const hub of hubsData) {
+    const created = await prisma.hub.upsert({
+      where: { name: hub.name },
+      update: {},
+      create: {
+        name: hub.name,
+        code: hub.code,
+        address: hub.address,
+        city: hub.city,
+        phone: hub.phone,
+        isActive: true,
+        createdAt: daysAgo(60),
+      },
+      select: { id: true, code: true },
+    });
+    hubMap[hub.code] = created.id;
+  }
 
-  const hubCTG = await prisma.hub.upsert({
-    where: { name: 'Chattogram Port Hub' },
-    update: {},
-    create: {
-      name: 'Chattogram Port Hub', code: 'CTG-P',
-      address: 'Agrabad Commercial Area, Chattogram-4100',
-      city: 'Chattogram', phone: '+8801700000003', isActive: true, createdAt: daysAgo(50),
-    },
-    select: { id: true },
-  });
-
-  // Resolve hub IDs (use actual DB IDs, not fixed seed strings)
-  IDS.hubDhaka   = hubDhaka.id;
-  IDS.hubCumilla = hubCumilla.id;
-  IDS.hubCTG     = hubCTG.id;
+  // Resolve hub IDs for backward compatibility
+  IDS.hubDhaka   = hubMap['DHK-C'];
+  IDS.hubCumilla = hubMap['CML-R'];
+  IDS.hubCTG     = hubMap['CTG-P'];
   console.log('🗺️   Seeding zones…');
 
+  // Define zones for all hubs (2-3 zones per major hub)
   const zonesData = [
-    { id: IDS.zoneDhakaNorth, name: 'Dhaka North', code: 'ZN-DHK-N', hubId: IDS.hubDhaka, description: 'Uttara, Mirpur, Gulshan' },
-    { id: IDS.zoneDhakaSouth, name: 'Dhaka South', code: 'ZN-DHK-S', hubId: IDS.hubDhaka, description: 'Old Dhaka, Sadarghat, Dhanmondi' },
-    { id: IDS.zoneCumillaMain, name: 'Cumilla Main', code: 'ZN-CML-M', hubId: IDS.hubCumilla, description: 'Cumilla city and suburbs' },
-    { id: IDS.zoneCTGPort, name: 'Chattogram Port Zone', code: 'ZN-CTG-P', hubId: IDS.hubCTG, description: 'Port area, Agrabad, Patenga' },
-    { id: IDS.zoneCTGCity, name: 'Chattogram City', code: 'ZN-CTG-C', hubId: IDS.hubCTG, description: 'Nasirabad, GEC, Khulshi' },
+    // Dhaka Division Zones
+    { name: 'Dhaka North', code: 'ZN-DHK-N', hubCode: 'DHK-C', description: 'Uttara, Mirpur, Gulshan, Banani' },
+    { name: 'Dhaka South', code: 'ZN-DHK-S', hubCode: 'DHK-C', description: 'Old Dhaka, Sadarghat, Dhanmondi, Mohammadpur' },
+    { name: 'Dhaka East', code: 'ZN-DHK-E', hubCode: 'DHK-C', description: 'Badda, Rampura, Khilgaon, Motijheel' },
+    { name: 'Gazipur Main', code: 'ZN-GAZ-M', hubCode: 'GAZ-H', description: 'Gazipur city and industrial area' },
+    { name: 'Narayanganj Main', code: 'ZN-NAR-M', hubCode: 'NAR-H', description: 'Narayanganj city and Rupganj' },
+    { name: 'Tangail Main', code: 'ZN-TAN-M', hubCode: 'TAN-H', description: 'Tangail city and surrounding areas' },
+    
+    // Chattogram Division Zones
+    { name: 'Chattogram Port Zone', code: 'ZN-CTG-P', hubCode: 'CTG-P', description: 'Port area, Agrabad, Patenga' },
+    { name: 'Chattogram City', code: 'ZN-CTG-C', hubCode: 'CTG-P', description: 'Nasirabad, GEC, Khulshi, Halishahar' },
+    { name: 'Chattogram North', code: 'ZN-CTG-N', hubCode: 'CTG-P', description: 'Panchlaish, Bayezid, Chittagong University' },
+    { name: 'Cumilla Main', code: 'ZN-CML-M', hubCode: 'CML-R', description: 'Cumilla city and suburbs' },
+    { name: 'Cox\'s Bazar Main', code: 'ZN-COX-M', hubCode: 'COX-H', description: 'Cox\'s Bazar city and beach area' },
+    { name: 'Feni Main', code: 'ZN-FEN-M', hubCode: 'FEN-H', description: 'Feni city and surrounding areas' },
+    
+    // Rajshahi Division Zones
+    { name: 'Rajshahi City', code: 'ZN-RAJ-C', hubCode: 'RAJ-C', description: 'Rajshahi city center and university area' },
+    { name: 'Rajshahi Metro', code: 'ZN-RAJ-M', hubCode: 'RAJ-C', description: 'Rajshahi metro and suburban areas' },
+    { name: 'Bogura Main', code: 'ZN-BOG-M', hubCode: 'BOG-H', description: 'Bogura city and industrial zone' },
+    { name: 'Pabna Main', code: 'ZN-PAB-M', hubCode: 'PAB-H', description: 'Pabna city and surrounding areas' },
+    { name: 'Sirajganj Main', code: 'ZN-SIR-M', hubCode: 'SIR-H', description: 'Sirajganj city and port area' },
+    
+    // Khulna Division Zones
+    { name: 'Khulna City', code: 'ZN-KHL-C', hubCode: 'KHL-R', description: 'Khulna city center and Shipyard' },
+    { name: 'Khulna Metro', code: 'ZN-KHL-M', hubCode: 'KHL-R', description: 'Khulna metro and suburban areas' },
+    { name: 'Jashore Main', code: 'ZN-JAS-M', hubCode: 'JAS-H', description: 'Jashore city and surrounding areas' },
+    { name: 'Kushtia Main', code: 'ZN-KUS-M', hubCode: 'KUS-H', description: 'Kushtia city and university area' },
+    { name: 'Satkhira Main', code: 'ZN-SAT-M', hubCode: 'SAT-H', description: 'Satkhira city and border area' },
+    
+    // Barishal Division Zones
+    { name: 'Barishal City', code: 'ZN-BAR-C', hubCode: 'BAR-C', description: 'Barishal city and port area' },
+    { name: 'Barishal Metro', code: 'ZN-BAR-M', hubCode: 'BAR-C', description: 'Barishal metro and surrounding' },
+    { name: 'Patuakhali Main', code: 'ZN-PAT-M', hubCode: 'PAT-H', description: 'Patuakhali city and coastal area' },
+    { name: 'Bhola Main', code: 'ZN-BHO-M', hubCode: 'BHO-H', description: 'Bhola island and ferry terminal' },
+    
+    // Sylhet Division Zones
+    { name: 'Sylhet City', code: 'ZN-SYL-C', hubCode: 'SYL-R', description: 'Sylhet city center and Osmani airport' },
+    { name: 'Sylhet Metro', code: 'ZN-SYL-M', hubCode: 'SYL-R', description: 'Sylhet metro and tea garden areas' },
+    { name: 'Moulvibazar Main', code: 'ZN-MOU-M', hubCode: 'MOU-H', description: 'Moulvibazar city and tea estates' },
+    { name: 'Habiganj Main', code: 'ZN-HAB-M', hubCode: 'HAB-H', description: 'Habiganj city and surrounding areas' },
+    
+    // Rangpur Division Zones
+    { name: 'Rangpur City', code: 'ZN-RAN-C', hubCode: 'RAN-C', description: 'Rangpur city center and Carmichael College area' },
+    { name: 'Rangpur Metro', code: 'ZN-RAN-M', hubCode: 'RAN-C', description: 'Rangpur metro and suburban areas' },
+    { name: 'Dinajpur Main', code: 'ZN-DIN-M', hubCode: 'DIN-H', description: 'Dinajpur city and surrounding areas' },
+    { name: 'Nilphamari Main', code: 'ZN-NIL-M', hubCode: 'NIL-H', description: 'Nilphamari city and border area' },
+    
+    // Mymensingh Division Zones
+    { name: 'Mymensingh City', code: 'ZN-MYM-C', hubCode: 'MYM-R', description: 'Mymensingh city and university area' },
+    { name: 'Mymensingh Metro', code: 'ZN-MYM-M', hubCode: 'MYM-R', description: 'Mymensingh metro and surrounding' },
+    { name: 'Jamalpur Main', code: 'ZN-JAM-M', hubCode: 'JAM-H', description: 'Jamalpur city and riverside area' },
+    { name: 'Netrokona Main', code: 'ZN-NET-M', hubCode: 'NET-H', description: 'Netrokona city and haor areas' },
   ];
 
   for (const z of zonesData) {
     const zone = await prisma.zone.upsert({
       where: { code: z.code },
       update: {},
-      create: { name: z.name, code: z.code, hubId: z.hubId, description: z.description, isActive: true },
+      create: { 
+        name: z.name, 
+        code: z.code, 
+        hubId: hubMap[z.hubCode], 
+        description: z.description, 
+        isActive: true 
+      },
       select: { id: true, code: true },
     });
-    // Resolve zone IDs back into IDS
+    
+    // Resolve zone IDs for backward compatibility
     if (z.code === 'ZN-DHK-N') IDS.zoneDhakaNorth  = zone.id;
     if (z.code === 'ZN-DHK-S') IDS.zoneDhakaSouth  = zone.id;
     if (z.code === 'ZN-CML-M') IDS.zoneCumillaMain = zone.id;
     if (z.code === 'ZN-CTG-P') IDS.zoneCTGPort     = zone.id;
     if (z.code === 'ZN-CTG-C') IDS.zoneCTGCity     = zone.id;
   }
+
+  console.log(`   ✓ Created ${hubsData.length} hubs and ${zonesData.length} zones`);
 
   // ── 3. Users ─────────────────────────────────────────────────────────────────
   console.log('👤  Seeding users…');
@@ -364,7 +456,7 @@ async function main() {
   const shipmentsData: ShipmentSeed[] = [
     // CREATED — awaiting payment
     {
-      trackingNumber: 'LF-20260901-DEMO0001',
+      trackingNumber: 'LF-20270901-DEMO0001',
       customerId: IDS.customer1, status: 'CREATED', paymentStatus: 'PENDING',
       senderName: 'Arif Hasan', senderPhone: '01911000001', senderAddress: 'House 5 Road 12 Dhanmondi', senderCity: 'Dhaka', originZoneId: IDS.zoneDhakaSouth,
       recipientName: 'Rubel Chowdhury', recipientPhone: '01911000003', recipientAddress: 'Panchlaish Chattogram', recipientCity: 'Chattogram', destinationZoneId: IDS.zoneCTGCity,
@@ -374,7 +466,7 @@ async function main() {
     },
     // PICKUP_REQUESTED — payment done
     {
-      trackingNumber: 'LF-20260901-DEMO0002',
+      trackingNumber: 'LF-20270901-DEMO0002',
       customerId: IDS.customer2, status: 'PICKUP_REQUESTED', paymentStatus: 'COMPLETED',
       senderName: 'Mitu Khatun', senderPhone: '01911000002', senderAddress: 'Mirpur-10 Dhaka', senderCity: 'Dhaka', originZoneId: IDS.zoneDhakaNorth,
       recipientName: 'Tarek Ahmed', recipientPhone: '01911000005', recipientAddress: 'Gulshan Ave Dhaka', recipientCity: 'Dhaka', destinationZoneId: IDS.zoneDhakaNorth,
@@ -384,7 +476,7 @@ async function main() {
     },
     // ASSIGNED — courier assigned
     {
-      trackingNumber: 'LF-20260901-DEMO0003',
+      trackingNumber: 'LF-20270901-DEMO0003',
       customerId: IDS.customer3, status: 'ASSIGNED', paymentStatus: 'COMPLETED',
       senderName: 'Rubel Chowdhury', senderPhone: '01911000003', senderAddress: 'Nasirabad Chattogram', senderCity: 'Chattogram', originZoneId: IDS.zoneCTGCity,
       recipientName: 'Sonia Islam', recipientPhone: '01911000004', recipientAddress: 'Kotwali Cumilla', recipientCity: 'Cumilla', destinationZoneId: IDS.zoneCumillaMain,
@@ -394,7 +486,7 @@ async function main() {
     },
     // PICKED_UP
     {
-      trackingNumber: 'LF-20260901-DEMO0004',
+      trackingNumber: 'LF-20270901-DEMO0004',
       customerId: IDS.customer1, status: 'PICKED_UP', paymentStatus: 'COMPLETED',
       senderName: 'Arif Hasan', senderPhone: '01911000001', senderAddress: 'Dhanmondi Dhaka', senderCity: 'Dhaka', originZoneId: IDS.zoneDhakaSouth,
       recipientName: 'Karim Hussain', recipientPhone: '01711000001', recipientAddress: 'Tejgaon Dhaka', recipientCity: 'Dhaka', destinationZoneId: IDS.zoneDhakaNorth,
@@ -404,7 +496,7 @@ async function main() {
     },
     // IN_TRANSIT (hub-to-hub)
     {
-      trackingNumber: 'LF-20260901-DEMO0005',
+      trackingNumber: 'LF-20270901-DEMO0005',
       customerId: IDS.customer4, status: 'IN_TRANSIT', paymentStatus: 'COMPLETED',
       senderName: 'Sonia Islam', senderPhone: '01911000004', senderAddress: 'Kotwali Cumilla', senderCity: 'Cumilla', originZoneId: IDS.zoneCumillaMain,
       recipientName: 'Mitu Khatun', recipientPhone: '01911000002', recipientAddress: 'Mirpur Dhaka', recipientCity: 'Dhaka', destinationZoneId: IDS.zoneDhakaNorth,
@@ -414,7 +506,7 @@ async function main() {
     },
     // AT_DESTINATION_HUB
     {
-      trackingNumber: 'LF-20260901-DEMO0006',
+      trackingNumber: 'LF-20270901-DEMO0006',
       customerId: IDS.customer5, status: 'AT_DESTINATION_HUB', paymentStatus: 'COMPLETED',
       senderName: 'Tarek Ahmed', senderPhone: '01911000005', senderAddress: 'Gulshan Dhaka', senderCity: 'Dhaka', originZoneId: IDS.zoneDhakaNorth,
       recipientName: 'Dilruba Akhter', recipientPhone: '01711000002', recipientAddress: 'Agrabad Chattogram', recipientCity: 'Chattogram', destinationZoneId: IDS.zoneCTGPort,
@@ -425,7 +517,7 @@ async function main() {
     },
     // OUT_FOR_DELIVERY
     {
-      trackingNumber: 'LF-20260901-DEMO0007',
+      trackingNumber: 'LF-20270901-DEMO0007',
       customerId: IDS.customer2, status: 'OUT_FOR_DELIVERY', paymentStatus: 'COMPLETED',
       senderName: 'Mitu Khatun', senderPhone: '01911000002', senderAddress: 'Mirpur Dhaka', senderCity: 'Dhaka', originZoneId: IDS.zoneDhakaNorth,
       recipientName: 'Arif Hasan', recipientPhone: '01911000001', recipientAddress: 'Dhanmondi Dhaka', recipientCity: 'Dhaka', destinationZoneId: IDS.zoneDhakaSouth,
@@ -435,7 +527,7 @@ async function main() {
     },
     // DELIVERED
     {
-      trackingNumber: 'LF-20260901-DEMO0008',
+      trackingNumber: 'LF-20270901-DEMO0008',
       customerId: IDS.customer3, status: 'DELIVERED', paymentStatus: 'COMPLETED',
       senderName: 'Rubel Chowdhury', senderPhone: '01911000003', senderAddress: 'Panchlaish CTG', senderCity: 'Chattogram', originZoneId: IDS.zoneCTGCity,
       recipientName: 'Sonia Islam', recipientPhone: '01911000004', recipientAddress: 'Kotwali Cumilla', recipientCity: 'Cumilla', destinationZoneId: IDS.zoneCumillaMain,
@@ -446,7 +538,7 @@ async function main() {
     },
     // DELIVERY_FAILED
     {
-      trackingNumber: 'LF-20260901-DEMO0009',
+      trackingNumber: 'LF-20270901-DEMO0009',
       customerId: IDS.customer4, status: 'DELIVERY_FAILED', paymentStatus: 'COMPLETED',
       senderName: 'Sonia Islam', senderPhone: '01911000004', senderAddress: 'Cumilla', senderCity: 'Cumilla', originZoneId: IDS.zoneCumillaMain,
       recipientName: 'Tarek Ahmed', recipientPhone: '01911000005', recipientAddress: 'Gulshan Dhaka', recipientCity: 'Dhaka', destinationZoneId: IDS.zoneDhakaNorth,
@@ -457,7 +549,7 @@ async function main() {
     },
     // CANCELLED
     {
-      trackingNumber: 'LF-20260901-DEMO0010',
+      trackingNumber: 'LF-20270901-DEMO0010',
       customerId: IDS.customer1, status: 'CANCELLED', paymentStatus: 'PENDING',
       senderName: 'Arif Hasan', senderPhone: '01911000001', senderAddress: 'Dhaka', senderCity: 'Dhaka', originZoneId: IDS.zoneDhakaSouth,
       recipientName: 'Mitu Khatun', recipientPhone: '01911000002', recipientAddress: 'Mirpur Dhaka', recipientCity: 'Dhaka', destinationZoneId: IDS.zoneDhakaNorth,
@@ -468,7 +560,7 @@ async function main() {
     },
     // RETURN_INITIATED
     {
-      trackingNumber: 'LF-20260901-DEMO0011',
+      trackingNumber: 'LF-20270901-DEMO0011',
       customerId: IDS.customer5, status: 'RETURN_INITIATED', paymentStatus: 'COMPLETED',
       senderName: 'Tarek Ahmed', senderPhone: '01911000005', senderAddress: 'Gulshan Dhaka', senderCity: 'Dhaka', originZoneId: IDS.zoneDhakaNorth,
       recipientName: 'Rubel Chowdhury', recipientPhone: '01911000003', recipientAddress: 'Chattogram', recipientCity: 'Chattogram', destinationZoneId: IDS.zoneCTGCity,
@@ -479,7 +571,7 @@ async function main() {
     },
     // Additional CREATED shipments for pagination demos
     {
-      trackingNumber: 'LF-20260901-DEMO0012',
+      trackingNumber: 'LF-20270901-DEMO0012',
       customerId: IDS.customer2, status: 'CREATED', paymentStatus: 'PENDING',
       senderName: 'Mitu Khatun', senderPhone: '01911000002', senderAddress: 'Mirpur Dhaka', senderCity: 'Dhaka', originZoneId: IDS.zoneDhakaNorth,
       recipientName: 'Arif Hasan', recipientPhone: '01911000001', recipientAddress: 'Dhanmondi Dhaka', recipientCity: 'Dhaka', destinationZoneId: IDS.zoneDhakaSouth,
@@ -487,7 +579,7 @@ async function main() {
       createdAt: daysAgo(2), updatedAt: daysAgo(2),
     },
     {
-      trackingNumber: 'LF-20260901-DEMO0013',
+      trackingNumber: 'LF-20270901-DEMO0013',
       customerId: IDS.customer3, status: 'CREATED', paymentStatus: 'PENDING',
       senderName: 'Rubel Chowdhury', senderPhone: '01911000003', senderAddress: 'Panchlaish CTG', senderCity: 'Chattogram', originZoneId: IDS.zoneCTGCity,
       recipientName: 'Tarek Ahmed', recipientPhone: '01911000005', recipientAddress: 'Gulshan Dhaka', recipientCity: 'Dhaka', destinationZoneId: IDS.zoneDhakaNorth,
@@ -528,19 +620,19 @@ async function main() {
     });
     // Resolve shipment IDs back into IDS
     switch (s.trackingNumber) {
-      case 'LF-20260901-DEMO0001': IDS.s1  = shipment.id; break;
-      case 'LF-20260901-DEMO0002': IDS.s2  = shipment.id; break;
-      case 'LF-20260901-DEMO0003': IDS.s3  = shipment.id; break;
-      case 'LF-20260901-DEMO0004': IDS.s4  = shipment.id; break;
-      case 'LF-20260901-DEMO0005': IDS.s5  = shipment.id; break;
-      case 'LF-20260901-DEMO0006': IDS.s6  = shipment.id; break;
-      case 'LF-20260901-DEMO0007': IDS.s7  = shipment.id; break;
-      case 'LF-20260901-DEMO0008': IDS.s8  = shipment.id; break;
-      case 'LF-20260901-DEMO0009': IDS.s9  = shipment.id; break;
-      case 'LF-20260901-DEMO0010': IDS.s10 = shipment.id; break;
-      case 'LF-20260901-DEMO0011': IDS.s11 = shipment.id; break;
-      case 'LF-20260901-DEMO0012': IDS.s12 = shipment.id; break;
-      case 'LF-20260901-DEMO0013': IDS.s13 = shipment.id; break;
+      case 'LF-20270901-DEMO0001': IDS.s1  = shipment.id; break;
+      case 'LF-20270901-DEMO0002': IDS.s2  = shipment.id; break;
+      case 'LF-20270901-DEMO0003': IDS.s3  = shipment.id; break;
+      case 'LF-20270901-DEMO0004': IDS.s4  = shipment.id; break;
+      case 'LF-20270901-DEMO0005': IDS.s5  = shipment.id; break;
+      case 'LF-20270901-DEMO0006': IDS.s6  = shipment.id; break;
+      case 'LF-20270901-DEMO0007': IDS.s7  = shipment.id; break;
+      case 'LF-20270901-DEMO0008': IDS.s8  = shipment.id; break;
+      case 'LF-20270901-DEMO0009': IDS.s9  = shipment.id; break;
+      case 'LF-20270901-DEMO0010': IDS.s10 = shipment.id; break;
+      case 'LF-20270901-DEMO0011': IDS.s11 = shipment.id; break;
+      case 'LF-20270901-DEMO0012': IDS.s12 = shipment.id; break;
+      case 'LF-20270901-DEMO0013': IDS.s13 = shipment.id; break;
     }
   }
 
@@ -907,13 +999,13 @@ async function main() {
   console.log('🔔  Seeding notifications…');
 
   const notificationsData = [
-    { userId: IDS.customer1, type: 'SHIPMENT_CREATED', title: 'Shipment Booked', message: 'Your shipment LF-20260901-DEMO0001 has been booked. Amount due: BDT 110.00', metadata: { shipmentId: IDS.s1, trackingNumber: 'LF-20260901-DEMO0001' }, isRead: false },
-    { userId: IDS.customer2, type: 'SHIPMENT_CREATED', title: 'Shipment Booked', message: 'Your shipment LF-20260901-DEMO0002 has been booked. Amount due: BDT 130.00', metadata: { shipmentId: IDS.s2 }, isRead: false },
-    { userId: IDS.customer2, type: 'PAYMENT_COMPLETED', title: 'Payment Confirmed', message: 'Payment confirmed for shipment LF-20260901-DEMO0002. TrxID: DEMO_TRX_001', metadata: { shipmentId: IDS.s2 }, isRead: true },
-    { userId: IDS.customer3, type: 'COURIER_ASSIGNED', title: 'Courier Assigned', message: 'A courier has been assigned to your shipment LF-20260901-DEMO0003', metadata: { shipmentId: IDS.s3 }, isRead: false },
-    { userId: IDS.customer3, type: 'DELIVERED', title: 'Parcel Delivered', message: 'Your shipment LF-20260901-DEMO0008 has been delivered', metadata: { shipmentId: IDS.s8 }, isRead: false },
-    { userId: IDS.customer4, type: 'DELIVERY_FAILED', title: 'Delivery Attempt Failed', message: 'Delivery attempt for LF-20260901-DEMO0009 failed: No one home', metadata: { shipmentId: IDS.s9 }, isRead: false },
-    { userId: IDS.courier1, type: 'COURIER_ASSIGNED', title: 'New Assignment', message: 'You have been assigned to shipment LF-20260901-DEMO0003', metadata: { shipmentId: IDS.s3 }, isRead: false },
+    { userId: IDS.customer1, type: 'SHIPMENT_CREATED', title: 'Shipment Booked', message: 'Your shipment LF-20270901-DEMO0001 has been booked. Amount due: BDT 110.00', metadata: { shipmentId: IDS.s1, trackingNumber: 'LF-20270901-DEMO0001' }, isRead: false },
+    { userId: IDS.customer2, type: 'SHIPMENT_CREATED', title: 'Shipment Booked', message: 'Your shipment LF-20270901-DEMO0002 has been booked. Amount due: BDT 130.00', metadata: { shipmentId: IDS.s2 }, isRead: false },
+    { userId: IDS.customer2, type: 'PAYMENT_COMPLETED', title: 'Payment Confirmed', message: 'Payment confirmed for shipment LF-20270901-DEMO0002. TrxID: DEMO_TRX_001', metadata: { shipmentId: IDS.s2 }, isRead: true },
+    { userId: IDS.customer3, type: 'COURIER_ASSIGNED', title: 'Courier Assigned', message: 'A courier has been assigned to your shipment LF-20270901-DEMO0003', metadata: { shipmentId: IDS.s3 }, isRead: false },
+    { userId: IDS.customer3, type: 'DELIVERED', title: 'Parcel Delivered', message: 'Your shipment LF-20270901-DEMO0008 has been delivered', metadata: { shipmentId: IDS.s8 }, isRead: false },
+    { userId: IDS.customer4, type: 'DELIVERY_FAILED', title: 'Delivery Attempt Failed', message: 'Delivery attempt for LF-20270901-DEMO0009 failed: No one home', metadata: { shipmentId: IDS.s9 }, isRead: false },
+    { userId: IDS.courier1, type: 'COURIER_ASSIGNED', title: 'New Assignment', message: 'You have been assigned to shipment LF-20270901-DEMO0003', metadata: { shipmentId: IDS.s3 }, isRead: false },
     { userId: IDS.admin, type: 'GENERAL', title: 'Demo Environment Ready', message: 'The LogiFlow demo environment has been seeded and is ready for testing.', metadata: {}, isRead: false },
   ];
 
@@ -929,7 +1021,7 @@ async function main() {
     { actorId: IDS.admin, action: 'HUB_CREATED', resourceType: 'Hub', resourceId: IDS.hubDhaka, after: { name: 'Dhaka Central Hub' }, createdAt: daysAgo(60) },
     { actorId: IDS.admin, action: 'HUB_CREATED', resourceType: 'Hub', resourceId: IDS.hubCumilla, after: { name: 'Cumilla Regional Hub' }, createdAt: daysAgo(55) },
     { actorId: IDS.admin, action: 'HUB_CREATED', resourceType: 'Hub', resourceId: IDS.hubCTG, after: { name: 'Chattogram Port Hub' }, createdAt: daysAgo(50) },
-    { actorId: IDS.customer1, action: 'SHIPMENT_CREATED', resourceType: 'Shipment', resourceId: IDS.s1, after: { trackingNumber: 'LF-20260901-DEMO0001' }, createdAt: daysAgo(3) },
+    { actorId: IDS.customer1, action: 'SHIPMENT_CREATED', resourceType: 'Shipment', resourceId: IDS.s1, after: { trackingNumber: 'LF-20270901-DEMO0001' }, createdAt: daysAgo(3) },
     { actorId: IDS.customer2, action: 'PAYMENT_INITIATED', resourceType: 'Payment', resourceId: IDS.s2, metadata: { provider: 'BKASH' }, createdAt: daysAgo(3) },
     { actorId: null, action: 'PAYMENT_COMPLETED', resourceType: 'Payment', resourceId: IDS.s2, after: { trxID: 'DEMO_TRX_001' }, createdAt: daysAgo(3) },
     { actorId: IDS.ops, action: 'COURIER_ASSIGNED', resourceType: 'CourierAssignment', resourceId: IDS.s3, createdAt: daysAgo(3) },
@@ -975,7 +1067,7 @@ async function main() {
   const extraShipments: ExtraShipment[] = [
     // ── customer1 (Arif Hasan) — needs more history ──────────────────────────
     {
-      trackingNumber: 'LF-20260901-DEMO0014',
+      trackingNumber: 'LF-20270901-DEMO0014',
       customerId: IDS.customer1, status: 'DELIVERED', paymentStatus: 'COMPLETED',
       senderName: 'Arif Hasan', senderPhone: '01911000001', senderAddress: 'Dhanmondi Dhaka', senderCity: 'Dhaka', originZoneId: IDS.zoneDhakaSouth,
       recipientName: 'Sonia Islam', recipientPhone: '01911000004', recipientAddress: 'Kotwali Cumilla', recipientCity: 'Cumilla', destinationZoneId: IDS.zoneCumillaMain,
@@ -984,7 +1076,7 @@ async function main() {
       createdAt: daysAgo(18), updatedAt: daysAgo(10),
     },
     {
-      trackingNumber: 'LF-20260901-DEMO0015',
+      trackingNumber: 'LF-20270901-DEMO0015',
       customerId: IDS.customer1, status: 'DELIVERED', paymentStatus: 'COMPLETED',
       senderName: 'Arif Hasan', senderPhone: '01911000001', senderAddress: 'Dhanmondi Dhaka', senderCity: 'Dhaka', originZoneId: IDS.zoneDhakaSouth,
       recipientName: 'Mitu Khatun', recipientPhone: '01911000002', recipientAddress: 'Mirpur Dhaka', recipientCity: 'Dhaka', destinationZoneId: IDS.zoneDhakaNorth,
@@ -993,7 +1085,7 @@ async function main() {
       createdAt: daysAgo(25), updatedAt: daysAgo(18),
     },
     {
-      trackingNumber: 'LF-20260901-DEMO0016',
+      trackingNumber: 'LF-20270901-DEMO0016',
       customerId: IDS.customer1, status: 'DELIVERED', paymentStatus: 'COMPLETED',
       senderName: 'Arif Hasan', senderPhone: '01911000001', senderAddress: 'Dhanmondi Dhaka', senderCity: 'Dhaka', originZoneId: IDS.zoneDhakaSouth,
       recipientName: 'Tarek Ahmed', recipientPhone: '01911000005', recipientAddress: 'Gulshan Dhaka', recipientCity: 'Dhaka', destinationZoneId: IDS.zoneDhakaNorth,
@@ -1003,7 +1095,7 @@ async function main() {
     },
     // ── customer2 (Mitu Khatun) ──────────────────────────────────────────────
     {
-      trackingNumber: 'LF-20260901-DEMO0017',
+      trackingNumber: 'LF-20270901-DEMO0017',
       customerId: IDS.customer2, status: 'DELIVERED', paymentStatus: 'COMPLETED',
       senderName: 'Mitu Khatun', senderPhone: '01911000002', senderAddress: 'Mirpur Dhaka', senderCity: 'Dhaka', originZoneId: IDS.zoneDhakaNorth,
       recipientName: 'Rubel Chowdhury', recipientPhone: '01911000003', recipientAddress: 'Panchlaish CTG', recipientCity: 'Chattogram', destinationZoneId: IDS.zoneCTGCity,
@@ -1012,7 +1104,7 @@ async function main() {
       createdAt: daysAgo(20), updatedAt: daysAgo(12),
     },
     {
-      trackingNumber: 'LF-20260901-DEMO0018',
+      trackingNumber: 'LF-20270901-DEMO0018',
       customerId: IDS.customer2, status: 'DELIVERED', paymentStatus: 'COMPLETED',
       senderName: 'Mitu Khatun', senderPhone: '01911000002', senderAddress: 'Mirpur Dhaka', senderCity: 'Dhaka', originZoneId: IDS.zoneDhakaNorth,
       recipientName: 'Sonia Islam', recipientPhone: '01911000004', recipientAddress: 'Kotwali Cumilla', recipientCity: 'Cumilla', destinationZoneId: IDS.zoneCumillaMain,
@@ -1021,7 +1113,7 @@ async function main() {
       createdAt: daysAgo(15), updatedAt: daysAgo(8),
     },
     {
-      trackingNumber: 'LF-20260901-DEMO0019',
+      trackingNumber: 'LF-20270901-DEMO0019',
       customerId: IDS.customer2, status: 'CANCELLED', paymentStatus: 'CANCELLED',
       senderName: 'Mitu Khatun', senderPhone: '01911000002', senderAddress: 'Mirpur Dhaka', senderCity: 'Dhaka', originZoneId: IDS.zoneDhakaNorth,
       recipientName: 'Arif Hasan', recipientPhone: '01911000001', recipientAddress: 'Dhanmondi Dhaka', recipientCity: 'Dhaka', destinationZoneId: IDS.zoneDhakaSouth,
@@ -1032,7 +1124,7 @@ async function main() {
     },
     // ── customer3 (Rubel Chowdhury) ──────────────────────────────────────────
     {
-      trackingNumber: 'LF-20260901-DEMO0020',
+      trackingNumber: 'LF-20270901-DEMO0020',
       customerId: IDS.customer3, status: 'DELIVERED', paymentStatus: 'COMPLETED',
       senderName: 'Rubel Chowdhury', senderPhone: '01911000003', senderAddress: 'Panchlaish CTG', senderCity: 'Chattogram', originZoneId: IDS.zoneCTGCity,
       recipientName: 'Arif Hasan', recipientPhone: '01911000001', recipientAddress: 'Dhanmondi Dhaka', recipientCity: 'Dhaka', destinationZoneId: IDS.zoneDhakaSouth,
@@ -1041,7 +1133,7 @@ async function main() {
       createdAt: daysAgo(14), updatedAt: daysAgo(7),
     },
     {
-      trackingNumber: 'LF-20260901-DEMO0021',
+      trackingNumber: 'LF-20270901-DEMO0021',
       customerId: IDS.customer3, status: 'IN_TRANSIT', paymentStatus: 'COMPLETED',
       senderName: 'Rubel Chowdhury', senderPhone: '01911000003', senderAddress: 'Nasirabad CTG', senderCity: 'Chattogram', originZoneId: IDS.zoneCTGCity,
       recipientName: 'Tarek Ahmed', recipientPhone: '01911000005', recipientAddress: 'Gulshan Dhaka', recipientCity: 'Dhaka', destinationZoneId: IDS.zoneDhakaNorth,
@@ -1051,7 +1143,7 @@ async function main() {
     },
     // ── customer4 (Sonia Islam) ──────────────────────────────────────────────
     {
-      trackingNumber: 'LF-20260901-DEMO0022',
+      trackingNumber: 'LF-20270901-DEMO0022',
       customerId: IDS.customer4, status: 'DELIVERED', paymentStatus: 'COMPLETED',
       senderName: 'Sonia Islam', senderPhone: '01911000004', senderAddress: 'Kotwali Cumilla', senderCity: 'Cumilla', originZoneId: IDS.zoneCumillaMain,
       recipientName: 'Rubel Chowdhury', recipientPhone: '01911000003', recipientAddress: 'Panchlaish CTG', recipientCity: 'Chattogram', destinationZoneId: IDS.zoneCTGCity,
@@ -1060,7 +1152,7 @@ async function main() {
       createdAt: daysAgo(13), updatedAt: daysAgo(6),
     },
     {
-      trackingNumber: 'LF-20260901-DEMO0023',
+      trackingNumber: 'LF-20270901-DEMO0023',
       customerId: IDS.customer4, status: 'OUT_FOR_DELIVERY', paymentStatus: 'COMPLETED',
       senderName: 'Sonia Islam', senderPhone: '01911000004', senderAddress: 'Kotwali Cumilla', senderCity: 'Cumilla', originZoneId: IDS.zoneCumillaMain,
       recipientName: 'Mitu Khatun', recipientPhone: '01911000002', recipientAddress: 'Mirpur Dhaka', recipientCity: 'Dhaka', destinationZoneId: IDS.zoneDhakaNorth,
@@ -1070,7 +1162,7 @@ async function main() {
     },
     // ── customer5 (Tarek Ahmed) ──────────────────────────────────────────────
     {
-      trackingNumber: 'LF-20260901-DEMO0024',
+      trackingNumber: 'LF-20270901-DEMO0024',
       customerId: IDS.customer5, status: 'DELIVERED', paymentStatus: 'COMPLETED',
       senderName: 'Tarek Ahmed', senderPhone: '01911000005', senderAddress: 'Gulshan Dhaka', senderCity: 'Dhaka', originZoneId: IDS.zoneDhakaNorth,
       recipientName: 'Sonia Islam', recipientPhone: '01911000004', recipientAddress: 'Kotwali Cumilla', recipientCity: 'Cumilla', destinationZoneId: IDS.zoneCumillaMain,
@@ -1079,7 +1171,7 @@ async function main() {
       createdAt: daysAgo(16), updatedAt: daysAgo(9),
     },
     {
-      trackingNumber: 'LF-20260901-DEMO0025',
+      trackingNumber: 'LF-20270901-DEMO0025',
       customerId: IDS.customer5, status: 'DELIVERED', paymentStatus: 'COMPLETED',
       senderName: 'Tarek Ahmed', senderPhone: '01911000005', senderAddress: 'Gulshan Dhaka', senderCity: 'Dhaka', originZoneId: IDS.zoneDhakaNorth,
       recipientName: 'Arif Hasan', recipientPhone: '01911000001', recipientAddress: 'Dhanmondi Dhaka', recipientCity: 'Dhaka', destinationZoneId: IDS.zoneDhakaSouth,
@@ -1088,7 +1180,7 @@ async function main() {
       createdAt: daysAgo(21), updatedAt: daysAgo(14),
     },
     {
-      trackingNumber: 'LF-20260901-DEMO0026',
+      trackingNumber: 'LF-20270901-DEMO0026',
       customerId: IDS.customer5, status: 'PICKUP_REQUESTED', paymentStatus: 'COMPLETED',
       senderName: 'Tarek Ahmed', senderPhone: '01911000005', senderAddress: 'Gulshan Dhaka', senderCity: 'Dhaka', originZoneId: IDS.zoneDhakaNorth,
       recipientName: 'Rubel Chowdhury', recipientPhone: '01911000003', recipientAddress: 'Nasirabad CTG', recipientCity: 'Chattogram', destinationZoneId: IDS.zoneCTGCity,
@@ -1098,7 +1190,7 @@ async function main() {
     },
     // ── More delivered for admin revenue stats ───────────────────────────────
     {
-      trackingNumber: 'LF-20260901-DEMO0027',
+      trackingNumber: 'LF-20270901-DEMO0027',
       customerId: IDS.customer1, status: 'DELIVERED', paymentStatus: 'COMPLETED',
       senderName: 'Arif Hasan', senderPhone: '01911000001', senderAddress: 'Dhanmondi Dhaka', senderCity: 'Dhaka', originZoneId: IDS.zoneDhakaSouth,
       recipientName: 'Rubel Chowdhury', recipientPhone: '01911000003', recipientAddress: 'Panchlaish CTG', recipientCity: 'Chattogram', destinationZoneId: IDS.zoneCTGCity,
@@ -1107,7 +1199,7 @@ async function main() {
       createdAt: daysAgo(35), updatedAt: daysAgo(28),
     },
     {
-      trackingNumber: 'LF-20260901-DEMO0028',
+      trackingNumber: 'LF-20270901-DEMO0028',
       customerId: IDS.customer3, status: 'DELIVERED', paymentStatus: 'COMPLETED',
       senderName: 'Rubel Chowdhury', senderPhone: '01911000003', senderAddress: 'Panchlaish CTG', senderCity: 'Chattogram', originZoneId: IDS.zoneCTGCity,
       recipientName: 'Sonia Islam', recipientPhone: '01911000004', recipientAddress: 'Kotwali Cumilla', recipientCity: 'Cumilla', destinationZoneId: IDS.zoneCumillaMain,
@@ -1116,7 +1208,7 @@ async function main() {
       createdAt: daysAgo(37), updatedAt: daysAgo(30),
     },
     {
-      trackingNumber: 'LF-20260901-DEMO0029',
+      trackingNumber: 'LF-20270901-DEMO0029',
       customerId: IDS.customer4, status: 'DELIVERED', paymentStatus: 'COMPLETED',
       senderName: 'Sonia Islam', senderPhone: '01911000004', senderAddress: 'Kotwali Cumilla', senderCity: 'Cumilla', originZoneId: IDS.zoneCumillaMain,
       recipientName: 'Mitu Khatun', recipientPhone: '01911000002', recipientAddress: 'Mirpur Dhaka', recipientCity: 'Dhaka', destinationZoneId: IDS.zoneDhakaNorth,
@@ -1125,7 +1217,7 @@ async function main() {
       createdAt: daysAgo(31), updatedAt: daysAgo(24),
     },
     {
-      trackingNumber: 'LF-20260901-DEMO0030',
+      trackingNumber: 'LF-20270901-DEMO0030',
       customerId: IDS.customer5, status: 'DELIVERED', paymentStatus: 'COMPLETED',
       senderName: 'Tarek Ahmed', senderPhone: '01911000005', senderAddress: 'Gulshan Dhaka', senderCity: 'Dhaka', originZoneId: IDS.zoneDhakaNorth,
       recipientName: 'Arif Hasan', recipientPhone: '01911000001', recipientAddress: 'Dhanmondi Dhaka', recipientCity: 'Dhaka', destinationZoneId: IDS.zoneDhakaSouth,
