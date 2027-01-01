@@ -17,7 +17,7 @@
 | 🌐 **Live API** | [https://logiflow-backend-ai0r.onrender.com](https://logiflow-backend-ai0r.onrender.com) |
 | ❤️ **Health Check** | [/health](https://logiflow-backend-ai0r.onrender.com/health) |
 | 📖 **Postman Docs** | [Postman Collection](https://documenter.getpostman.com/view/49731960/2sBYAxPV15) |
-| 💻 **Frontend** | [https://logiflow-hash.vercel.app](https://logiflow-hash.vercel.app) |
+| 💻 **Frontend** | [https://logiflow-delivery.vercel.app](https://logiflow-delivery.vercel.app) |
 | 🐙 **GitHub** | [LogiFlow Backend](https://github.com/tamanna-hash/LogiFlow-backend) |
 
 ---
@@ -174,7 +174,7 @@ STRIPE_PUBLISHABLE_KEY=pk_test_your_key
 STRIPE_WEBHOOK_SECRET=whsec_your_signing_secret
 
 # ── Frontend ──────────────────────────────────────────
-FRONTEND_URL=https://logiflow-hash.vercel.app
+FRONTEND_URL=https://logiflow-delivery.vercel.app
 
 # ── AI Investigation (optional) ───────────────────────
 # Get API key from https://aistudio.google.com/app/apikey (free tier)
@@ -744,7 +744,7 @@ UPSTASH_REDIS_REST_TOKEN=...
 GOOGLE_CLIENT_ID=...
 GOOGLE_CLIENT_SECRET=...
 GOOGLE_CALLBACK_URL=https://logiflow-backend-ai0r.onrender.com/api/v1/auth/google/callback
-FRONTEND_URL=https://logiflow-hash.vercel.app
+FRONTEND_URL=https://logiflow-delivery.vercel.app
 RESEND_API_KEY=...
 RESEND_FROM_EMAIL=...
 BKASH_APP_KEY=...  (+ other bKash vars)
