@@ -1265,12 +1265,12 @@ async function main() {
 
   // Tracking events for delivered extra shipments
   const extraDeliveredNumbers = [
-    'LF-20260901-DEMO0014', 'LF-20260901-DEMO0015', 'LF-20260901-DEMO0016',
-    'LF-20260901-DEMO0017', 'LF-20260901-DEMO0018',
-    'LF-20260901-DEMO0020',
-    'LF-20260901-DEMO0022',
-    'LF-20260901-DEMO0024', 'LF-20260901-DEMO0025',
-    'LF-20260901-DEMO0027', 'LF-20260901-DEMO0028', 'LF-20260901-DEMO0029', 'LF-20260901-DEMO0030',
+    'LF-20270901-DEMO0014', 'LF-20270901-DEMO0015', 'LF-20270901-DEMO0016',
+    'LF-20270901-DEMO0017', 'LF-20270901-DEMO0018',
+    'LF-20270901-DEMO0020',
+    'LF-20270901-DEMO0022',
+    'LF-20270901-DEMO0024', 'LF-20270901-DEMO0025',
+    'LF-20270901-DEMO0027', 'LF-20270901-DEMO0028', 'LF-20270901-DEMO0029', 'LF-20270901-DEMO0030',
   ];
 
   for (const tn of extraDeliveredNumbers) {
@@ -1293,9 +1293,9 @@ async function main() {
   }
 
   // Tracking events for in-progress extra shipments
-  const s21id = extraIds['LF-20260901-DEMO0021'];
-  const s23id = extraIds['LF-20260901-DEMO0023'];
-  const s26id = extraIds['LF-20260901-DEMO0026'];
+  const s21id = extraIds['LF-20270901-DEMO0021'];
+  const s23id = extraIds['LF-20270901-DEMO0023'];
+  const s26id = extraIds['LF-20270901-DEMO0026'];
 
   await prisma.shipmentTrackingEvent.createMany({
     data: [
@@ -1322,7 +1322,7 @@ async function main() {
   });
 
   // Cancelled s19
-  const s19id = extraIds['LF-20260901-DEMO0019'];
+  const s19id = extraIds['LF-20270901-DEMO0019'];
   await prisma.shipmentTrackingEvent.createMany({
     data: [
       { shipmentId: s19id, status: 'CREATED',   description: 'Shipment booked', actorId: IDS.customer2, createdAt: daysAgo(19) },
@@ -1337,23 +1337,23 @@ async function main() {
   console.log('💳  Adding extra payments…');
 
   const extraPaymentsData = [
-    { tn: 'LF-20260901-DEMO0014', amount: 100.00, provider: 'BKASH',  trx: 'DEMO_TRX_008', bid: 'DEMO_BK_008', paidAt: daysAgo(18) },
-    { tn: 'LF-20260901-DEMO0015', amount: 130.00, provider: 'STRIPE', si:  'pi_demo_0000003', ss: 'cs_demo_0000003', paidAt: daysAgo(25) },
-    { tn: 'LF-20260901-DEMO0016', amount: 200.00, provider: 'BKASH',  trx: 'DEMO_TRX_009', bid: 'DEMO_BK_009', paidAt: daysAgo(22) },
-    { tn: 'LF-20260901-DEMO0017', amount: 135.00, provider: 'BKASH',  trx: 'DEMO_TRX_010', bid: 'DEMO_BK_010', paidAt: daysAgo(20) },
-    { tn: 'LF-20260901-DEMO0018', amount: 150.00, provider: 'STRIPE', si:  'pi_demo_0000004', ss: 'cs_demo_0000004', paidAt: daysAgo(15) },
-    { tn: 'LF-20260901-DEMO0019', amount: 200.00, provider: 'BKASH',  cancelled: true },
-    { tn: 'LF-20260901-DEMO0020', amount: 145.00, provider: 'BKASH',  trx: 'DEMO_TRX_011', bid: 'DEMO_BK_011', paidAt: daysAgo(14) },
-    { tn: 'LF-20260901-DEMO0021', amount: 150.00, provider: 'BKASH',  trx: 'DEMO_TRX_012', bid: 'DEMO_BK_012', paidAt: daysAgo(5) },
-    { tn: 'LF-20260901-DEMO0022', amount: 140.00, provider: 'STRIPE', si:  'pi_demo_0000005', ss: 'cs_demo_0000005', paidAt: daysAgo(13) },
-    { tn: 'LF-20260901-DEMO0023', amount: 150.00, provider: 'BKASH',  trx: 'DEMO_TRX_013', bid: 'DEMO_BK_013', paidAt: daysAgo(6) },
-    { tn: 'LF-20260901-DEMO0024', amount: 95.00,  provider: 'BKASH',  trx: 'DEMO_TRX_014', bid: 'DEMO_BK_014', paidAt: daysAgo(16) },
-    { tn: 'LF-20260901-DEMO0025', amount: 130.00, provider: 'STRIPE', si:  'pi_demo_0000006', ss: 'cs_demo_0000006', paidAt: daysAgo(21) },
-    { tn: 'LF-20260901-DEMO0026', amount: 180.00, provider: 'BKASH',  trx: 'DEMO_TRX_015', bid: 'DEMO_BK_015', paidAt: daysAgo(2) },
-    { tn: 'LF-20260901-DEMO0027', amount: 120.00, provider: 'BKASH',  trx: 'DEMO_TRX_016', bid: 'DEMO_BK_016', paidAt: daysAgo(35) },
-    { tn: 'LF-20260901-DEMO0028', amount: 130.00, provider: 'STRIPE', si:  'pi_demo_0000007', ss: 'cs_demo_0000007', paidAt: daysAgo(37) },
-    { tn: 'LF-20260901-DEMO0029', amount: 85.00,  provider: 'BKASH',  trx: 'DEMO_TRX_017', bid: 'DEMO_BK_017', paidAt: daysAgo(31) },
-    { tn: 'LF-20260901-DEMO0030', amount: 200.00, provider: 'STRIPE', si:  'pi_demo_0000008', ss: 'cs_demo_0000008', paidAt: daysAgo(32) },
+    { tn: 'LF-20270901-DEMO0014', amount: 100.00, provider: 'BKASH',  trx: 'DEMO_TRX_008', bid: 'DEMO_BK_008', paidAt: daysAgo(18) },
+    { tn: 'LF-20270901-DEMO0015', amount: 130.00, provider: 'STRIPE', si:  'pi_demo_0000003', ss: 'cs_demo_0000003', paidAt: daysAgo(25) },
+    { tn: 'LF-20270901-DEMO0016', amount: 200.00, provider: 'BKASH',  trx: 'DEMO_TRX_009', bid: 'DEMO_BK_009', paidAt: daysAgo(22) },
+    { tn: 'LF-20270901-DEMO0017', amount: 135.00, provider: 'BKASH',  trx: 'DEMO_TRX_010', bid: 'DEMO_BK_010', paidAt: daysAgo(20) },
+    { tn: 'LF-20270901-DEMO0018', amount: 150.00, provider: 'STRIPE', si:  'pi_demo_0000004', ss: 'cs_demo_0000004', paidAt: daysAgo(15) },
+    { tn: 'LF-20270901-DEMO0019', amount: 200.00, provider: 'BKASH',  cancelled: true },
+    { tn: 'LF-20270901-DEMO0020', amount: 145.00, provider: 'BKASH',  trx: 'DEMO_TRX_011', bid: 'DEMO_BK_011', paidAt: daysAgo(14) },
+    { tn: 'LF-20270901-DEMO0021', amount: 150.00, provider: 'BKASH',  trx: 'DEMO_TRX_012', bid: 'DEMO_BK_012', paidAt: daysAgo(5) },
+    { tn: 'LF-20270901-DEMO0022', amount: 140.00, provider: 'STRIPE', si:  'pi_demo_0000005', ss: 'cs_demo_0000005', paidAt: daysAgo(13) },
+    { tn: 'LF-20270901-DEMO0023', amount: 150.00, provider: 'BKASH',  trx: 'DEMO_TRX_013', bid: 'DEMO_BK_013', paidAt: daysAgo(6) },
+    { tn: 'LF-20270901-DEMO0024', amount: 95.00,  provider: 'BKASH',  trx: 'DEMO_TRX_014', bid: 'DEMO_BK_014', paidAt: daysAgo(16) },
+    { tn: 'LF-20270901-DEMO0025', amount: 130.00, provider: 'STRIPE', si:  'pi_demo_0000006', ss: 'cs_demo_0000006', paidAt: daysAgo(21) },
+    { tn: 'LF-20270901-DEMO0026', amount: 180.00, provider: 'BKASH',  trx: 'DEMO_TRX_015', bid: 'DEMO_BK_015', paidAt: daysAgo(2) },
+    { tn: 'LF-20270901-DEMO0027', amount: 120.00, provider: 'BKASH',  trx: 'DEMO_TRX_016', bid: 'DEMO_BK_016', paidAt: daysAgo(35) },
+    { tn: 'LF-20270901-DEMO0028', amount: 130.00, provider: 'STRIPE', si:  'pi_demo_0000007', ss: 'cs_demo_0000007', paidAt: daysAgo(37) },
+    { tn: 'LF-20270901-DEMO0029', amount: 85.00,  provider: 'BKASH',  trx: 'DEMO_TRX_017', bid: 'DEMO_BK_017', paidAt: daysAgo(31) },
+    { tn: 'LF-20270901-DEMO0030', amount: 200.00, provider: 'STRIPE', si:  'pi_demo_0000008', ss: 'cs_demo_0000008', paidAt: daysAgo(32) },
   ];
 
   for (const p of extraPaymentsData) {
@@ -1387,27 +1387,27 @@ async function main() {
 
   const extraAssignments = [
     // courier1 — historical COMPLETED deliveries (earnings)
-    { shipmentId: extraIds['LF-20260901-DEMO0014'], courierProfileId: IDS.cpCourier1, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(11), acceptedAt: daysAgo(11), deliveredAt: daysAgo(10) },
-    { shipmentId: extraIds['LF-20260901-DEMO0015'], courierProfileId: IDS.cpCourier1, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(19), acceptedAt: daysAgo(19), deliveredAt: daysAgo(18) },
-    { shipmentId: extraIds['LF-20260901-DEMO0016'], courierProfileId: IDS.cpCourier1, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(23), acceptedAt: daysAgo(23), deliveredAt: daysAgo(22) },
-    { shipmentId: extraIds['LF-20260901-DEMO0020'], courierProfileId: IDS.cpCourier1, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(8), acceptedAt: daysAgo(8), deliveredAt: daysAgo(7) },
-    { shipmentId: extraIds['LF-20260901-DEMO0027'], courierProfileId: IDS.cpCourier1, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(29), acceptedAt: daysAgo(29), deliveredAt: daysAgo(28) },
-    { shipmentId: extraIds['LF-20260901-DEMO0029'], courierProfileId: IDS.cpCourier1, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(25), acceptedAt: daysAgo(25), deliveredAt: daysAgo(24) },
-    { shipmentId: extraIds['LF-20260901-DEMO0030'], courierProfileId: IDS.cpCourier1, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(32), acceptedAt: daysAgo(32), deliveredAt: daysAgo(32) },
+    { shipmentId: extraIds['LF-20270901-DEMO0014'], courierProfileId: IDS.cpCourier1, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(11), acceptedAt: daysAgo(11), deliveredAt: daysAgo(10) },
+    { shipmentId: extraIds['LF-20270901-DEMO0015'], courierProfileId: IDS.cpCourier1, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(19), acceptedAt: daysAgo(19), deliveredAt: daysAgo(18) },
+    { shipmentId: extraIds['LF-20270901-DEMO0016'], courierProfileId: IDS.cpCourier1, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(23), acceptedAt: daysAgo(23), deliveredAt: daysAgo(22) },
+    { shipmentId: extraIds['LF-20270901-DEMO0020'], courierProfileId: IDS.cpCourier1, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(8), acceptedAt: daysAgo(8), deliveredAt: daysAgo(7) },
+    { shipmentId: extraIds['LF-20270901-DEMO0027'], courierProfileId: IDS.cpCourier1, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(29), acceptedAt: daysAgo(29), deliveredAt: daysAgo(28) },
+    { shipmentId: extraIds['LF-20270901-DEMO0029'], courierProfileId: IDS.cpCourier1, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(25), acceptedAt: daysAgo(25), deliveredAt: daysAgo(24) },
+    { shipmentId: extraIds['LF-20270901-DEMO0030'], courierProfileId: IDS.cpCourier1, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(32), acceptedAt: daysAgo(32), deliveredAt: daysAgo(32) },
     // courier2 — active delivery for s23 (OUT_FOR_DELIVERY)
-    { shipmentId: extraIds['LF-20260901-DEMO0023'], courierProfileId: IDS.cpCourier2, type: 'DELIVERY', status: 'ACTIVE', assignedBy: IDS.ops, assignedAt: hoursAgo(3), acceptedAt: hoursAgo(3) },
+    { shipmentId: extraIds['LF-20270901-DEMO0023'], courierProfileId: IDS.cpCourier2, type: 'DELIVERY', status: 'ACTIVE', assignedBy: IDS.ops, assignedAt: hoursAgo(3), acceptedAt: hoursAgo(3) },
     // courier2 — historical completions
-    { shipmentId: extraIds['LF-20260901-DEMO0017'], courierProfileId: IDS.cpCourier2, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(13), acceptedAt: daysAgo(13), deliveredAt: daysAgo(12) },
-    { shipmentId: extraIds['LF-20260901-DEMO0022'], courierProfileId: IDS.cpCourier2, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(7), acceptedAt: daysAgo(7), deliveredAt: daysAgo(6) },
-    { shipmentId: extraIds['LF-20260901-DEMO0024'], courierProfileId: IDS.cpCourier2, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(10), acceptedAt: daysAgo(10), deliveredAt: daysAgo(9) },
-    { shipmentId: extraIds['LF-20260901-DEMO0028'], courierProfileId: IDS.cpCourier2, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(31), acceptedAt: daysAgo(31), deliveredAt: daysAgo(30) },
+    { shipmentId: extraIds['LF-20270901-DEMO0017'], courierProfileId: IDS.cpCourier2, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(13), acceptedAt: daysAgo(13), deliveredAt: daysAgo(12) },
+    { shipmentId: extraIds['LF-20270901-DEMO0022'], courierProfileId: IDS.cpCourier2, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(7), acceptedAt: daysAgo(7), deliveredAt: daysAgo(6) },
+    { shipmentId: extraIds['LF-20270901-DEMO0024'], courierProfileId: IDS.cpCourier2, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(10), acceptedAt: daysAgo(10), deliveredAt: daysAgo(9) },
+    { shipmentId: extraIds['LF-20270901-DEMO0028'], courierProfileId: IDS.cpCourier2, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(31), acceptedAt: daysAgo(31), deliveredAt: daysAgo(30) },
     // courier3 — active pickup for s26
-    { shipmentId: extraIds['LF-20260901-DEMO0026'], courierProfileId: IDS.cpCourier3, type: 'PICKUP', status: 'ACTIVE', assignedBy: IDS.ops, assignedAt: daysAgo(1), acceptedAt: daysAgo(1) },
+    { shipmentId: extraIds['LF-20270901-DEMO0026'], courierProfileId: IDS.cpCourier3, type: 'PICKUP', status: 'ACTIVE', assignedBy: IDS.ops, assignedAt: daysAgo(1), acceptedAt: daysAgo(1) },
     // courier3 — completions
-    { shipmentId: extraIds['LF-20260901-DEMO0021'], courierProfileId: IDS.cpCourier3, type: 'PICKUP', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(4), acceptedAt: daysAgo(4), pickedUpAt: daysAgo(3) },
+    { shipmentId: extraIds['LF-20270901-DEMO0021'], courierProfileId: IDS.cpCourier3, type: 'PICKUP', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(4), acceptedAt: daysAgo(4), pickedUpAt: daysAgo(3) },
     // courier4 — completions
-    { shipmentId: extraIds['LF-20260901-DEMO0018'], courierProfileId: IDS.cpCourier4, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(9), acceptedAt: daysAgo(9), deliveredAt: daysAgo(8) },
-    { shipmentId: extraIds['LF-20260901-DEMO0025'], courierProfileId: IDS.cpCourier4, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(15), acceptedAt: daysAgo(15), deliveredAt: daysAgo(14) },
+    { shipmentId: extraIds['LF-20270901-DEMO0018'], courierProfileId: IDS.cpCourier4, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(9), acceptedAt: daysAgo(9), deliveredAt: daysAgo(8) },
+    { shipmentId: extraIds['LF-20270901-DEMO0025'], courierProfileId: IDS.cpCourier4, type: 'DELIVERY', status: 'COMPLETED', assignedBy: IDS.ops, assignedAt: daysAgo(15), acceptedAt: daysAgo(15), deliveredAt: daysAgo(14) },
   ];
 
   for (const a of extraAssignments) {
@@ -1431,15 +1431,15 @@ async function main() {
 
   // Delivery attempts for extra completed deliveries
   const extraDeliveryAttempts = [
-    ...['LF-20260901-DEMO0014','LF-20260901-DEMO0015','LF-20260901-DEMO0016',
-        'LF-20260901-DEMO0017','LF-20260901-DEMO0018','LF-20260901-DEMO0020',
-        'LF-20260901-DEMO0022','LF-20260901-DEMO0024','LF-20260901-DEMO0025',
-        'LF-20260901-DEMO0027','LF-20260901-DEMO0028','LF-20260901-DEMO0029',
-        'LF-20260901-DEMO0030',
+    ...['LF-20270901-DEMO0014','LF-20270901-DEMO0015','LF-20270901-DEMO0016',
+        'LF-20270901-DEMO0017','LF-20270901-DEMO0018','LF-20270901-DEMO0020',
+        'LF-20270901-DEMO0022','LF-20270901-DEMO0024','LF-20270901-DEMO0025',
+        'LF-20270901-DEMO0027','LF-20270901-DEMO0028','LF-20270901-DEMO0029',
+        'LF-20270901-DEMO0030',
     ].map((tn) => {
       const ship = extraShipments.find(s => s.trackingNumber === tn)!;
-      const cpId = ['LF-20260901-DEMO0017','LF-20260901-DEMO0022','LF-20260901-DEMO0024','LF-20260901-DEMO0028'].includes(tn) ? IDS.cpCourier2
-                 : ['LF-20260901-DEMO0018','LF-20260901-DEMO0025'].includes(tn) ? IDS.cpCourier4
+      const cpId = ['LF-20270901-DEMO0017','LF-20270901-DEMO0022','LF-20270901-DEMO0024','LF-20270901-DEMO0028'].includes(tn) ? IDS.cpCourier2
+                 : ['LF-20270901-DEMO0018','LF-20270901-DEMO0025'].includes(tn) ? IDS.cpCourier4
                  : IDS.cpCourier1;
       return {
         shipmentId: extraIds[tn],
@@ -1466,16 +1466,16 @@ async function main() {
 
   const extraTransfers = [
     // Dhaka → Chattogram (for s21 — IN_TRANSIT)
-    { shipmentId: extraIds['LF-20260901-DEMO0021'], fromHubId: IDS.hubCTG, toHubId: IDS.hubDhaka, status: 'IN_TRANSIT', dispatchedAt: daysAgo(2) },
+    { shipmentId: extraIds['LF-20270901-DEMO0021'], fromHubId: IDS.hubCTG, toHubId: IDS.hubDhaka, status: 'IN_TRANSIT', dispatchedAt: daysAgo(2) },
     // Cumilla → Dhaka (for s23 — arrived)
-    { shipmentId: extraIds['LF-20260901-DEMO0023'], fromHubId: IDS.hubCumilla, toHubId: IDS.hubDhaka, status: 'ARRIVED', dispatchedAt: daysAgo(3), arrivedAt: daysAgo(1) },
+    { shipmentId: extraIds['LF-20270901-DEMO0023'], fromHubId: IDS.hubCumilla, toHubId: IDS.hubDhaka, status: 'ARRIVED', dispatchedAt: daysAgo(3), arrivedAt: daysAgo(1) },
     // Historical transfers for admin/hub view
-    { shipmentId: extraIds['LF-20260901-DEMO0014'], fromHubId: IDS.hubDhaka, toHubId: IDS.hubCumilla, status: 'ARRIVED', dispatchedAt: daysAgo(16), arrivedAt: daysAgo(14) },
-    { shipmentId: extraIds['LF-20260901-DEMO0015'], fromHubId: IDS.hubDhaka, toHubId: IDS.hubDhaka,   status: 'ARRIVED', dispatchedAt: daysAgo(23), arrivedAt: daysAgo(22) },
-    { shipmentId: extraIds['LF-20260901-DEMO0017'], fromHubId: IDS.hubDhaka, toHubId: IDS.hubCTG,    status: 'ARRIVED', dispatchedAt: daysAgo(18), arrivedAt: daysAgo(16) },
-    { shipmentId: extraIds['LF-20260901-DEMO0022'], fromHubId: IDS.hubCumilla, toHubId: IDS.hubCTG,   status: 'ARRIVED', dispatchedAt: daysAgo(11), arrivedAt: daysAgo(9) },
-    { shipmentId: extraIds['LF-20260901-DEMO0027'], fromHubId: IDS.hubDhaka, toHubId: IDS.hubCTG,    status: 'ARRIVED', dispatchedAt: daysAgo(33), arrivedAt: daysAgo(31) },
-    { shipmentId: extraIds['LF-20260901-DEMO0028'], fromHubId: IDS.hubCTG, toHubId: IDS.hubCumilla,  status: 'ARRIVED', dispatchedAt: daysAgo(35), arrivedAt: daysAgo(33) },
+    { shipmentId: extraIds['LF-20270901-DEMO0014'], fromHubId: IDS.hubDhaka, toHubId: IDS.hubCumilla, status: 'ARRIVED', dispatchedAt: daysAgo(16), arrivedAt: daysAgo(14) },
+    { shipmentId: extraIds['LF-20270901-DEMO0015'], fromHubId: IDS.hubDhaka, toHubId: IDS.hubDhaka,   status: 'ARRIVED', dispatchedAt: daysAgo(23), arrivedAt: daysAgo(22) },
+    { shipmentId: extraIds['LF-20270901-DEMO0017'], fromHubId: IDS.hubDhaka, toHubId: IDS.hubCTG,    status: 'ARRIVED', dispatchedAt: daysAgo(18), arrivedAt: daysAgo(16) },
+    { shipmentId: extraIds['LF-20270901-DEMO0022'], fromHubId: IDS.hubCumilla, toHubId: IDS.hubCTG,   status: 'ARRIVED', dispatchedAt: daysAgo(11), arrivedAt: daysAgo(9) },
+    { shipmentId: extraIds['LF-20270901-DEMO0027'], fromHubId: IDS.hubDhaka, toHubId: IDS.hubCTG,    status: 'ARRIVED', dispatchedAt: daysAgo(33), arrivedAt: daysAgo(31) },
+    { shipmentId: extraIds['LF-20270901-DEMO0028'], fromHubId: IDS.hubCTG, toHubId: IDS.hubCumilla,  status: 'ARRIVED', dispatchedAt: daysAgo(35), arrivedAt: daysAgo(33) },
   ];
 
   for (const t of extraTransfers) {
@@ -1562,9 +1562,9 @@ async function main() {
     { actorId: IDS.admin, action: 'PRICING_RULE_CREATED', resourceType: 'PricingRule', resourceId: 'pr_express_logiflow2', after: { name: 'Express Surcharge', surcharge: 50 },     createdAt: daysAgo(54) },
     { actorId: IDS.admin, action: 'PRICING_RULE_UPDATED', resourceType: 'PricingRule', resourceId: 'pr_sameday_logiflo3',  after: { deliveryTypeSurcharge: 120 },                     createdAt: daysAgo(40) },
     // Shipments
-    { actorId: IDS.customer1, action: 'SHIPMENT_CREATED',    resourceType: 'Shipment', resourceId: IDS.s4,  after: { trackingNumber: 'LF-20260901-DEMO0004' }, createdAt: daysAgo(1) },
-    { actorId: IDS.customer5, action: 'SHIPMENT_CREATED',    resourceType: 'Shipment', resourceId: IDS.s6,  after: { trackingNumber: 'LF-20260901-DEMO0006' }, createdAt: daysAgo(7) },
-    { actorId: IDS.customer4, action: 'SHIPMENT_CREATED',    resourceType: 'Shipment', resourceId: IDS.s9,  after: { trackingNumber: 'LF-20260901-DEMO0009' }, createdAt: daysAgo(12) },
+    { actorId: IDS.customer1, action: 'SHIPMENT_CREATED',    resourceType: 'Shipment', resourceId: IDS.s4,  after: { trackingNumber: 'LF-20270901-DEMO0004' }, createdAt: daysAgo(1) },
+    { actorId: IDS.customer5, action: 'SHIPMENT_CREATED',    resourceType: 'Shipment', resourceId: IDS.s6,  after: { trackingNumber: 'LF-20270901-DEMO0006' }, createdAt: daysAgo(7) },
+    { actorId: IDS.customer4, action: 'SHIPMENT_CREATED',    resourceType: 'Shipment', resourceId: IDS.s9,  after: { trackingNumber: 'LF-20270901-DEMO0009' }, createdAt: daysAgo(12) },
     { actorId: IDS.customer1, action: 'SHIPMENT_CANCELLED',  resourceType: 'Shipment', resourceId: IDS.s10, after: { reason: 'Changed my mind' },              createdAt: daysAgo(5) },
     { actorId: IDS.ops, action: 'SHIPMENT_STATUS_CHANGED',   resourceType: 'Shipment', resourceId: IDS.s5,  after: { status: 'IN_TRANSIT' },                   createdAt: daysAgo(2) },
     // Couriers
@@ -1655,10 +1655,10 @@ async function main() {
   console.log(`  CUSTOMER           customer2@demo.logiflow.app        ${DEMO_PASSWORD}`);
   console.log('━'.repeat(60));
   console.log('\n  DEMO TRACKING NUMBERS (for public tracking):');
-  console.log('  LF-20260901-DEMO0001  (CREATED — awaiting payment)');
-  console.log('  LF-20260901-DEMO0005  (IN_TRANSIT)');
-  console.log('  LF-20260901-DEMO0008  (DELIVERED)');
-  console.log('  LF-20260901-DEMO0009  (DELIVERY_FAILED)');
+  console.log('  LF-20270901-DEMO0001  (CREATED — awaiting payment)');
+  console.log('  LF-20270901-DEMO0005  (IN_TRANSIT)');
+  console.log('  LF-20270901-DEMO0008  (DELIVERED)');
+  console.log('  LF-20270901-DEMO0009  (DELIVERY_FAILED)');
   console.log('━'.repeat(60));
 }
 
