@@ -301,6 +301,29 @@ export const assignmentSelect = {
             id: true, trackingNumber: true, status: true,
             senderName: true, senderAddress: true, senderCity: true, senderPhone: true,
             recipientName: true, recipientAddress: true, recipientCity: true, recipientPhone: true,
+            deliveryAttempts: {
+              select: {
+                id: true,
+                attemptNumber: true,
+                status: true,
+                failureReason: true,
+                notes: true,
+                proofImageUrl: true,
+                attemptedAt: true,
+                deliveredAt: true,
+                courierProfile: {
+                  select: {
+                    user: {
+                      select: {
+                        firstName: true,
+                        lastName: true,
+                      },
+                    },
+                  },
+                },
+              },
+              orderBy: { attemptedAt: 'desc' as const },
+            },
           },
         },
       } as const;

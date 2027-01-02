@@ -38,6 +38,24 @@ const shipmentDetailSelect = {
   originZone: { select: { name: true, code: true } },
   destinationZone: { select: { name: true, code: true } },
   currentHub: { select: { name: true, city: true } },
+  deliveryAttempts: {
+    select: {
+      id: true,
+      attemptNumber: true,
+      status: true,
+      failureReason: true,
+      notes: true,
+      proofImageUrl: true,
+      attemptedAt: true,
+      deliveredAt: true,
+      courierProfile: {
+        select: {
+          user: { select: { firstName: true, lastName: true } }
+        }
+      }
+    },
+    orderBy: { attemptedAt: 'desc' as const }
+  },
 };
 
 export async function createShipment(
